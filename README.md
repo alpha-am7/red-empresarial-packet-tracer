@@ -1,42 +1,44 @@
-# Red empresarial simulada en Cisco Packet Tracer
+# Simulated Enterprise Network in Cisco Packet Tracer
 
-Red de dos sedes (matriz y sucursal) con salida a internet simulada. La construí para practicar y demostrar los temas del CCNA: segmentación con VLANs, enrutamiento, seguridad básica y servicios de red.
+🇪🇸 [Leer en español](README.es.md)
 
-![Topología de la red](img/topologia.png)
+A two-site network (headquarters and branch) with simulated internet access. I built it to practice and demonstrate CCNA topics: VLAN segmentation, routing, basic security and network services.
 
-## Qué incluye
+![Network topology](img/topologia.png)
 
-- **VLANs y troncales 802.1Q** para separar Ventas, TI y Servidores.
-- **Router-on-a-stick** para enrutar entre VLANs con un solo enlace.
-- **DHCP** en ambas sedes.
-- **OSPF** entre la matriz y la sucursal.
-- **ACL extendida** que impide a Ventas iniciar tráfico hacia TI.
-- **Port security** (MAC sticky) en los switches.
-- **SSH** para administrar los routers.
-- **Servidor web y DNS** en una VLAN propia.
-- **NAT con PAT** hacia un router ISP simulado.
+## What it includes
 
-## Equipo
+- **VLANs and 802.1Q trunks** to separate Sales, IT and Servers.
+- **Router-on-a-stick** to route between VLANs over a single link.
+- **DHCP** at both sites.
+- **OSPF** between headquarters and branch.
+- **Extended ACL** that prevents Sales from initiating traffic to IT.
+- **Port security** (sticky MAC) on the switches.
+- **SSH** to manage the routers.
+- **Web and DNS server** in its own VLAN.
+- **NAT with PAT** toward a simulated ISP router.
 
-3 routers Cisco 2911, 3 switches Cisco 2960, 6 PCs y 1 servidor.
+## Equipment
 
-## Direccionamiento
+3 Cisco 2911 routers, 3 Cisco 2960 switches, 6 PCs and 1 server.
 
-| Red | Segmento | Gateway | Notas |
+## Addressing
+
+| Network | Subnet | Gateway | Notes |
 | --- | --- | --- | --- |
-| VLAN 10 Ventas | 192.168.10.0/24 | 192.168.10.1 | DHCP |
-| VLAN 20 TI | 192.168.20.0/24 | 192.168.20.1 | DHCP |
-| VLAN 40 Servidores | 192.168.40.0/24 | 192.168.40.1 | Servidor con IP fija 192.168.40.10 |
-| Sucursal | 192.168.30.0/24 | 192.168.30.1 | DHCP desde R-SUCURSAL |
-| Matriz y sucursal | 10.0.0.0/30 | n/a | Enlace entre routers (OSPF) |
-| Matriz e ISP | 203.0.113.0/30 | n/a | Enlace hacia el ISP simulado |
-| Internet simulado | 8.8.8.8/32 | n/a | Loopback de R-ISP |
+| VLAN 10 Sales | 192.168.10.0/24 | 192.168.10.1 | DHCP |
+| VLAN 20 IT | 192.168.20.0/24 | 192.168.20.1 | DHCP |
+| VLAN 40 Servers | 192.168.40.0/24 | 192.168.40.1 | Server with static IP 192.168.40.10 |
+| Branch | 192.168.30.0/24 | 192.168.30.1 | DHCP from R-SUCURSAL |
+| HQ to branch | 10.0.0.0/30 | n/a | Router-to-router link (OSPF) |
+| HQ to ISP | 203.0.113.0/30 | n/a | Link to the simulated ISP |
+| Simulated internet | 8.8.8.8/32 | n/a | R-ISP loopback |
 
-## Cómo está configurada
+## How it is configured
 
-### VLANs y router-on-a-stick
+### VLANs and router-on-a-stick
 
-Los puertos de las PCs son de acceso y los enlaces entre equipos de red son troncales. R-MATRIZ tiene una subinterfaz por VLAN, y su IP es el gateway de cada red.
+PC ports are access ports and links between network devices are trunks. R-MATRIZ has one subinterface per VLAN, and its IP address is each network's gateway.
 
 ```
 interface gigabitethernet0/0.10
@@ -44,11 +46,11 @@ interface gigabitethernet0/0.10
  ip address 192.168.10.1 255.255.255.0
 ```
 
-![VLANs en SW-A](img/vlans.png)
+![VLANs on SW-A](img/vlans.png)
 
 ### OSPF
 
-Los dos routers se anuncian sus redes entre sí. El enlace entre ellos se declara punto a punto, y R-MATRIZ reparte la ruta por defecto hacia el ISP.
+The two routers advertise their networks to each other. The link between them is declared point-to-point, and R-MATRIZ distributes the default route toward the ISP.
 
 ```
 router ospf 1
@@ -57,11 +59,11 @@ router ospf 1
  passive-interface gigabitethernet0/0.10
 ```
 
-![Vecino OSPF y ruta aprendida](img/ospf.png)
+![OSPF neighbor and learned route](img/ospf.png)
 
-### ACL entre VLANs
+### ACL between VLANs
 
-Ventas no puede acceder a TI. La lista se aplica en la entrada de la subinterfaz de Ventas, lo más cerca posible del origen.
+Sales cannot reach IT. The list is applied inbound on the Sales subinterface, as close to the source as possible.
 
 ```
 ip access-list extended VENTAS-A-TI
@@ -71,11 +73,11 @@ interface gigabitethernet0/0.10
  ip access-group VENTAS-A-TI in
 ```
 
-![ACL en acción](img/acl.png)
+![ACL in action](img/acl.png)
 
 ### Port security
 
-Cada puerto de acceso acepta una sola MAC, aprendida automáticamente. Si aparece otra, el puerto se apaga.
+Each access port accepts a single MAC address, learned automatically. If a different one appears, the port is shut down.
 
 ```
 interface range fastethernet0/1 - 2
@@ -89,56 +91,56 @@ interface range fastethernet0/1 - 2
 
 ### SSH
 
-Administración remota cifrada de los routers, con usuario local y solo SSH en las líneas remotas. Las contraseñas de la práctica son didácticas y no se publican.
+Encrypted remote management of the routers, with a local user and SSH-only remote lines. The lab passwords are for practice only and are not published.
 
-![Conexión SSH](img/ssh.png)
+![SSH connection](img/ssh.png)
 
-### Servidor web y DNS
+### Web and DNS server
 
-El servidor está en la VLAN 40 con IP fija. Sirve una página web y un registro DNS que traduce `www.alphasolutions.local` a su IP. Los DHCP reparten esa IP como servidor DNS.
+The server sits in VLAN 40 with a static IP. It serves a web page and a DNS record that resolves `www.alphasolutions.local` to its IP. Both DHCP pools hand out that IP as the DNS server.
 
-![Página web por nombre](img/web-dns.png)
+![Web page by name](img/web-dns.png)
 
-### NAT con PAT
+### NAT with PAT
 
-Las direcciones privadas salen a internet con una sola IP pública, y cada conexión se distingue por su puerto. El ISP no conoce las redes privadas.
+Private addresses reach the internet through a single public IP, and each connection is told apart by its port. The ISP does not know about the private networks.
 
 ```
 ip nat inside source list 1 interface gigabitethernet0/2 overload
 ip route 0.0.0.0 0.0.0.0 203.0.113.1
 ```
 
-![NAT y salida a internet](img/nat.png)
+![NAT and internet access](img/nat.png)
 
-## Pruebas realizadas
+## Tests performed
 
-| Prueba | Resultado |
+| Test | Result |
 | --- | --- |
-| Ping entre VLANs (TI a Ventas) | Responde; el TTL de 127 indica un router en el camino |
-| Ping de la matriz a la sucursal | Responde con TTL 126 (dos routers) |
-| Ventas a TI | Bloqueado por la ACL |
-| `show ip ospf neighbor` | Vecino en estado FULL |
-| `show port-security address` | Una MAC SecureSticky por puerto |
-| SSH a los dos routers | Conexión correcta |
-| Página web por IP y por nombre | Carga correcta |
-| Ping a 8.8.8.8 desde ambas sedes | Responde, con traducción NAT |
+| Ping between VLANs (IT to Sales) | Replies; a TTL of 127 indicates one router in the path |
+| Ping from headquarters to branch | Replies with TTL 126 (two routers) |
+| Sales to IT | Blocked by the ACL |
+| `show ip ospf neighbor` | Neighbor in FULL state |
+| `show port-security address` | One SecureSticky MAC per port |
+| SSH to both routers | Connects successfully |
+| Web page by IP and by name | Loads correctly |
+| Ping to 8.8.8.8 from both sites | Replies, with NAT translation |
 
-## Cómo abrirlo
+## How to open it
 
-1. Instala [Cisco Packet Tracer](https://www.netacad.com/) (requiere cuenta gratuita de Cisco Networking Academy).
-2. Abre `red-empresarial-simulada.pkt`.
+1. Install [Cisco Packet Tracer](https://www.netacad.com/) (requires a free Cisco Networking Academy account).
+2. Open `red-empresarial-simulada.pkt`.
 
-## Qué aprendí
+## What I learned
 
-Armar la red por fases (VLANs, enrutamiento, seguridad y servicios) y verificar cada una con pruebas antes de pasar a la siguiente. También depuré varios problemas reales: un estado OSPF atascado, claves RSA para SSH y un switch conectado en el lugar equivocado.
+Building the network in phases (VLANs, routing, security and services) and verifying each one with tests before moving on. I also debugged several real problems: a stuck OSPF state, RSA keys for SSH, and a switch connected to the wrong place.
 
-## Mejoras pendientes
+## Planned improvements
 
-- Redundancia entre switches con EtherChannel o spanning tree.
-- SSH en los switches con una VLAN de administración.
-- ACL que limite el acceso a la VLAN de servidores a HTTP y DNS.
-- Automatización con Python.
+- Switch redundancy with EtherChannel or spanning tree.
+- SSH on the switches with a management VLAN.
+- An ACL limiting access to the servers VLAN to HTTP and DNS.
+- Automation with Python.
 
 ---
 
-Autor: Alan Moisés Alfaro Muñoz · [GitHub](https://github.com/alpha-am7)
+Author: Alan Moisés Alfaro Muñoz · [GitHub](https://github.com/alpha-am7)
